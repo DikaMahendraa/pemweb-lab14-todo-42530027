@@ -119,6 +119,16 @@ const createButton = (action, className, text) => {
   return btn;
 };
 
+const getToday = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
+const isOverdue = (task) =>
+  !task.is_done && Boolean(task.due_date) && task.due_date < getToday();
+
 const renderTasks = (tasks) => {
   if (tasks.length === 0) {
     setViewState('empty', 'Tidak ada tugas pada filter atau kata kunci ini.');
@@ -147,6 +157,10 @@ const renderTasks = (tasks) => {
     );
     if (task.due_date) {
       meta.append(createEl('span', 'pill', `Tenggat: ${task.due_date}`));
+    }
+        if (isOverdue(task)) {
+      li.classList.add('is-overdue');
+      meta.append(createEl('span', 'pill pill-overdue', 'Terlambat'));
     }
     info.append(createEl('div', 'task-title', task.title), meta);
     left.append(checkbox, info);
